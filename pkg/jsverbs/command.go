@@ -272,6 +272,12 @@ func cliFieldName(name string) string {
 	return cleanCommandWord(name)
 }
 
+// typeStringArray is glazed's fields.TypeStringArray (v1.5.0 and later): one item
+// per flag occurrence, never split at commas. Named by its value so that this
+// module still builds against older glazed; a program that declares a stringArray
+// field needs glazed v1.5.0 or later, where the type exists.
+const typeStringArray = fields.Type("stringArray")
+
 func glazedFieldType(spec *FieldSpec) (fields.Type, error) {
 	typeName := strings.ToLower(strings.TrimSpace(spec.Type))
 	if typeName == "" && len(spec.Choices) > 0 {
@@ -288,6 +294,8 @@ func glazedFieldType(spec *FieldSpec) (fields.Type, error) {
 		return fields.TypeFloat, nil
 	case "stringlist", "list", "[]string":
 		return fields.TypeStringList, nil
+	case "stringarray":
+		return typeStringArray, nil
 	case "choice":
 		return fields.TypeChoice, nil
 	case "choicelist":
@@ -357,7 +365,7 @@ func normalizeDefaultValue(value interface{}, fieldType fields.Type) (interface{
 		default:
 			return nil, fmt.Errorf("expected float default, got %T", value)
 		}
-	case fields.TypeStringList, fields.TypeChoiceList:
+	case fields.TypeStringList, typeStringArray, fields.TypeChoiceList:
 		switch v := value.(type) {
 		case []interface{}:
 			out := make([]string, 0, len(v))
