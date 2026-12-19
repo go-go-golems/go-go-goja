@@ -1032,3 +1032,14 @@ func (c *captureProcessor) AddRow(_ context.Context, row types.Row) error {
 func (c *captureProcessor) Close(context.Context) error {
 	return nil
 }
+
+// stringArray maps to glazed's TypeStringArray ("stringArray", glazed v1.5.0):
+// one item per occurrence, never split at commas. Its default is a string list.
+func TestStringArrayFieldType(t *testing.T) {
+	ft, err := glazedFieldType(&FieldSpec{Type: "stringArray"})
+	require.NoError(t, err)
+	require.Equal(t, "stringArray", string(ft))
+	def, err := normalizeDefaultValue([]interface{}{"fast, then slow", "done"}, ft)
+	require.NoError(t, err)
+	require.Equal(t, []string{"fast, then slow", "done"}, def)
+}

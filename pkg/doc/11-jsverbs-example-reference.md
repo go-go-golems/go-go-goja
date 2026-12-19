@@ -258,7 +258,8 @@ Supported field types currently map to Glazed like this:
 - `bool` or `boolean` -> bool field
 - `int` or `integer` -> integer field
 - `float` or `number` -> float field
-- `stringList`, `list`, `[]string` -> string-list field
+- `stringList`, `list`, `[]string` -> string-list field (on the command line a value is split at commas: `--tags a,b` is two items)
+- `stringArray` -> string-array field (glazed v1.5.0 or later): one item per occurrence, never split, so an item may contain commas (`--note "fast, then slow" --note done` is two items). Use it for prose and for `key=value` pairs that the verb splits itself
 - `choice` -> choice field
 - `choiceList` -> choice-list field
 - `objectFromFile` -> load one JSON/YAML object from a file and pass it to JavaScript as an object
